@@ -16,10 +16,10 @@ trait CustomFieldActionTrait
      */
     public function getCustomFieldForUpdating(?array $customFields, array $config): ?array
     {
-        $customFieldId = $config['customFieldId'];
-        $customFieldValue = $config['customFieldValue'];
+        $customFieldId = (string) ($config['customFieldId'] ?? '');
+        $customFieldValue = $config['customFieldValue'] ?? null;
 
-        if (empty($customFieldId) && empty($customFieldValue)) {
+        if ($customFieldId === '' && empty($customFieldValue)) {
             return null;
         }
 
