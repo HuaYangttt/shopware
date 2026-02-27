@@ -65,12 +65,12 @@
             <tag name="shopware.app_manifest.validator"/>
         </service>
 
-        <!-- App Lifecycle Persisters (order matches original AppLifecycle::install/updateApp) -->
-        <service id="Shopware\Core\Framework\App\Lifecycle\Persister\PermissionPersister">
+        <service id="Shopware\Core\Framework\App\Lifecycle\PermissionLifecycleService">
             <argument type="service" id="Doctrine\DBAL\Connection"/>
             <argument type="service" id="Shopware\Core\Framework\App\Privileges\Privileges"/>
         </service>
 
+        <!-- App Lifecycle Persisters - do not change priority without careful consideration -->
         <service id="Shopware\Core\Framework\App\Lifecycle\Persister\FlowActionPersister">
             <argument type="service" id="app_flow_action.repository"/>
             <argument type="service" id="Doctrine\DBAL\Connection"/>
@@ -279,7 +279,7 @@
 
         <service id="Shopware\Core\Framework\App\Lifecycle\AppLifecycle">
             <argument type="service" id="app.repository"/>
-            <argument type="service" id="Shopware\Core\Framework\App\Lifecycle\Persister\PermissionPersister"/>
+            <argument type="service" id="Shopware\Core\Framework\App\Lifecycle\PermissionLifecycleService"/>
             <argument type="service" id="event_dispatcher"/>
             <argument type="service" id="Shopware\Core\Framework\App\Lifecycle\Registration\AppRegistrationService"/>
             <argument type="service" id="Shopware\Core\Framework\App\AppStateService"/>
