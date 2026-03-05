@@ -190,7 +190,11 @@ class SendPasswordRecoveryMailRoute extends AbstractSendPasswordRecoveryMailRout
             return;
         }
 
-        $compareValue = $data[$equalityValidation->propertyPath] ?? null;
+        $compareValue = null;
+        $propertyPath = $equalityValidation->propertyPath;
+        if ($propertyPath !== null) {
+            $compareValue = $data[$propertyPath] ?? null;
+        }
         if ($data[$field] === $compareValue) {
             return;
         }

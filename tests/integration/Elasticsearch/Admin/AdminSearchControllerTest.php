@@ -4,7 +4,6 @@ namespace Shopware\Tests\Integration\Elasticsearch\Admin;
 
 use Doctrine\DBAL\Connection;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\Depends;
 use PHPUnit\Framework\TestCase;
 use Shopware\Core\Checkout\Promotion\PromotionCollection;
 use Shopware\Core\Framework\Context;
@@ -26,12 +25,12 @@ class AdminSearchControllerTest extends TestCase
     use KernelTestBehaviour;
     use QueueTestBehaviour;
 
-    private Connection $connection;
-
     /**
      * @var EntityRepository<PromotionCollection>
      */
     private EntityRepository $promotionRepository;
+
+    private IdsCollection $ids;
 
     protected function setUp(): void
     {
@@ -39,16 +38,9 @@ class AdminSearchControllerTest extends TestCase
             static::markTestSkipped('No OPENSEARCH configured');
         }
 
-        $this->connection = static::getContainer()->get(Connection::class);
-
         $this->promotionRepository = static::getContainer()->get('promotion.repository');
-    }
 
-    public function testIndexing(): IdsCollection
-    {
-        static::expectNotToPerformAssertions();
-
-        $this->connection->executeStatement('DELETE FROM promotion');
+        static::getContainer()->get(Connection::class)->executeStatement('DELETE FROM promotion');
 
         $this->clearElasticsearch();
         $this->indexElasticSearch(['--only' => ['promotion']]);
@@ -58,16 +50,15 @@ class AdminSearchControllerTest extends TestCase
 
         $this->refreshIndex();
 
-        return $ids;
+        $this->ids = $ids;
     }
 
     /**
-     * @param array<string, string> $data
-     * @param array<string> $expectedPromotions
+     * @param array{term: string, entities: list<string>} $data
+     * @param list<string> $expectedPromotions
      */
-    #[Depends('testIndexing')]
     #[DataProvider('providerSearchCases')]
-    public function testElasticSearch(array $data, array $expectedPromotions, IdsCollection $ids): void
+    public function testElasticSearch(array $data, array $expectedPromotions): void
     {
         $this->getBrowser()->request('POST', '/api/_admin/es-search', [], [], [], json_encode($data, \JSON_THROW_ON_ERROR) ?: null);
         $response = $this->getBrowser()->getResponse();
@@ -85,16 +76,16 @@ class AdminSearchControllerTest extends TestCase
         static::assertSame(\count($expectedPromotions), $content['total']);
 
         foreach ($expectedPromotions as $expectedPromotion) {
-            $id = $ids->get($expectedPromotion);
+            $id = $this->ids->get($expectedPromotion);
             static::assertNotEmpty($content['data'][$id]);
             static::assertSame($id, $content['data'][$id]['id']);
         }
     }
 
     /**
-     * @return iterable<string, array{array<string, string|array<string>>, array<string>}>
+     * @return \Generator<string, array{array{term: string, entities: list<string>}, list<string>}>
      */
-    public static function providerSearchCases(): iterable
+    public static function providerSearchCases(): \Generator
     {
         yield 'search with normal term' => [
             [

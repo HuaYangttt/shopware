@@ -43,7 +43,7 @@ class ProductVariationBuilder extends AbstractProductVariationBuilder
 
         // fallback - simply take all option names unordered
         $names = array_map(static function (Entity $option) {
-            if (!$option->get('group')) {
+            if (!$option->get('group') instanceof Entity) {
                 return [];
             }
 

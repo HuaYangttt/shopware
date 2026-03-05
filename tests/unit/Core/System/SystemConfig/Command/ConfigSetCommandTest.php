@@ -52,10 +52,10 @@ class ConfigSetCommandTest extends TestCase
     }
 
     /**
-     * @param string $expectedValue
+     * @param string|int|float|array<string, string>|false $expectedValue
      */
     #[DataProvider('configValueProvider')]
-    public function testConfigSetValue(string $value, $expectedValue, bool $json = false): void
+    public function testConfigSetValue(string $value, string|int|float|array|false $expectedValue, bool $json = false): void
     {
         $key = 'fake_config_key';
 

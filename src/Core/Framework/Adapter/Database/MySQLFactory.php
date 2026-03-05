@@ -105,6 +105,7 @@ class MySQLFactory
             for ($i = 0; $replicaUrl = (string) EnvironmentHelper::getVariable('DATABASE_REPLICA_' . $i . '_URL'); ++$i) {
                 $replicaParams = $dsnParser->parse($replicaUrl);
 
+                /** @phpstan-ignore offsetAccess.nonOffsetAccessible (Somehow PHPStan detects `$parameters['replica']` as mixed) */
                 $parameters['replica'][$i] = array_merge([
                     'charset' => $parameters['charset'],
                 ], $replicaParams);

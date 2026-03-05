@@ -19,15 +19,13 @@ class LanguageCollection extends Collection
     public function __construct(
         iterable $elements = [],
     ) {
-        parent::__construct($elements);
-
         foreach ($elements as $element) {
             $this->set($element->locale, $element);
         }
     }
 
     /**
-     * @param array-key|null $key
+     * @param string $key
      * @param Language $element
      */
     public function set($key, $element): void
@@ -35,6 +33,11 @@ class LanguageCollection extends Collection
         $this->validateType($element);
 
         $this->elements[$key] = $element;
+    }
+
+    public function add($element): void
+    {
+        $this->set($element->locale, $element);
     }
 
     protected function getExpectedClass(): string

@@ -42,9 +42,7 @@ class ErrorResponseFactory
                 $errors[] = $error;
             }
 
-            $errors = $this->convert($errors);
-
-            return $errors;
+            return $this->convert($errors);
         }
 
         return [$this->convertExceptionToError($exception, $debug)];
@@ -56,11 +54,11 @@ class ErrorResponseFactory
             return $exception->getHttpStatusCode();
         }
 
-        if ($exception instanceof ShopwareHttpException || $exception instanceof HttpException) {
+        if ($exception instanceof HttpException) {
             return $exception->getStatusCode();
         }
 
-        return 500;
+        return Response::HTTP_INTERNAL_SERVER_ERROR;
     }
 
     /**
@@ -81,7 +79,7 @@ class ErrorResponseFactory
         $error = [
             'code' => (string) $exception->getCode(),
             'status' => (string) $statusCode,
-            'title' => (string) (Response::$statusTexts[$statusCode] ?? 'unknown status'),
+            'title' => Response::$statusTexts[$statusCode] ?? 'unknown status',
             'detail' => $exception->getMessage(),
         ];
 

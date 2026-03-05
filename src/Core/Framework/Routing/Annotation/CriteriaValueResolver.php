@@ -24,16 +24,17 @@ class CriteriaValueResolver implements ValueResolverInterface
     ) {
     }
 
+    /**
+     * @return \Generator<Criteria>
+     */
     public function resolve(Request $request, ArgumentMetadata $argument): \Generator
     {
         if ($argument->getType() !== Criteria::class) {
             return;
         }
 
-        /** @var string|null $entity */
-        $entity = $request->attributes->get(PlatformRequest::ATTRIBUTE_ENTITY);
-
-        if (!$entity) {
+        $entity = $request->attributes->getString(PlatformRequest::ATTRIBUTE_ENTITY);
+        if ($entity === '') {
             $route = $request->attributes->get('_route');
 
             throw new \RuntimeException('Missing _entity route default for route: ' . $route);

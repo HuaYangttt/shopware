@@ -133,6 +133,9 @@ class SeoUrlRepositoryTest extends TestCase
         static::assertSame([], (array) $registry->getSeoUrlRoutes());
     }
 
+    /**
+     * @return \Generator<array{}>
+     */
     private function emptyGenerator(): \Generator
     {
         yield from [];

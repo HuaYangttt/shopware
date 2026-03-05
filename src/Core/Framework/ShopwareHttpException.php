@@ -36,6 +36,9 @@ abstract class ShopwareHttpException extends HttpException implements ShopwareEx
         return Response::HTTP_INTERNAL_SERVER_ERROR;
     }
 
+    /**
+     * @phpstan-ignore missingType.generics (TODO)
+     */
     public function getErrors(bool $withTrace = false): \Generator
     {
         yield $this->getCommonErrorData($withTrace);

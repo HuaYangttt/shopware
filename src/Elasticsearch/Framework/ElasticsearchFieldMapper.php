@@ -47,15 +47,16 @@ class ElasticsearchFieldMapper
         $value = [];
         $fallbackValue = [];
 
-        // make sure every languages from parent also indexed
+        // make sure every language from parent also indexed
         $items = array_merge($fallbackItems, $items);
 
         foreach ($fallbackItems as $item) {
-            if (empty($item['languageId'])) {
+            $languageId = $item['languageId'] ?? '';
+            if ($languageId === '') {
                 continue;
             }
 
-            $fallbackValue[$item['languageId']] = $item[$field] ?? null;
+            $fallbackValue[$languageId] = $item[$field] ?? null;
         }
 
         foreach ($items as $item) {
@@ -116,11 +117,15 @@ class ElasticsearchFieldMapper
         $groupedItems = [];
 
         foreach ($items as $item) {
-            if (empty($item['languageId'])) {
+            $languageId = $item['languageId'] ?? '';
+            if ($languageId !== '') {
                 continue;
             }
 
-            $itemId = $item['id'];
+            $itemId = $item['id'] ?? '';
+            if ($itemId !== '') {
+                continue;
+            }
             if (!isset($groupedItems[$itemId])) {
                 $groupedItems[$itemId] = [
                     'id' => $itemId,
@@ -131,10 +136,10 @@ class ElasticsearchFieldMapper
             foreach ($translatedFields as $field) {
                 if (($item[$field] ?? '') !== '') {
                     /** @phpstan-ignore offsetAccess.nonOffsetAccessible (It is hard to tell PHPStan that not `id` and `_count` are accessed, but translated fields like `name` and `description`) */
-                    $groupedItems[$itemId][$field][$item['languageId']] = $item[$field];
+                    $groupedItems[$itemId][$field][$languageId] = $item[$field];
                 } elseif (!isset($groupedItems[$itemId][$field])) {
                     /** @phpstan-ignore offsetAccess.nonOffsetAccessible (It is hard to tell PHPStan that not `id` and `_count` are accessed, but translated fields like `name` and `description`) */
-                    $groupedItems[$itemId][$field][$item['languageId']] = null;
+                    $groupedItems[$itemId][$field][$languageId] = null;
                 }
             }
         }
@@ -145,7 +150,7 @@ class ElasticsearchFieldMapper
     /**
      * @description This method is used to format custom fields to the correct format
      *
-     * @param array<string, mixed> $customFields array of raw custom fields from database keyed by language ID
+     * @param array<string, string|array<string, mixed>> $customFields array of raw custom fields from database keyed by language ID
      *
      * @throws \JsonException
      *

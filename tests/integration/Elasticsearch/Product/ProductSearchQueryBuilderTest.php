@@ -8,9 +8,6 @@ use PHPUnit\Framework\Attributes\AfterClass;
 use PHPUnit\Framework\Attributes\BeforeClass;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\Attributes\Depends;
-use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
-use PHPUnit\Framework\Attributes\TestDox;
 use PHPUnit\Framework\TestCase;
 use Shopware\Core\Content\Product\ProductCollection;
 use Shopware\Core\Content\Test\Product\ProductBuilder;
@@ -63,11 +60,28 @@ class ProductSearchQueryBuilderTest extends TestCase
 
     private CustomFieldService $customFieldService;
 
+    private IdsCollection $ids;
+
     protected function setUp(): void
     {
         $this->productRepository = static::getContainer()->get('product.repository');
         $this->connection = static::getContainer()->get(Connection::class);
         $this->customFieldService = static::getContainer()->get(CustomFieldService::class);
+
+        $this->connection->executeStatement('DELETE FROM product');
+
+        static::getContainer()->get(AbstractKeyValueStorage::class)->set(ElasticsearchOptimizeSwitch::FLAG, true);
+
+        $this->clearElasticsearch();
+        $this->registerCustomFieldsMapping();
+        $this->indexElasticSearch();
+
+        $ids = new IdsCollection();
+        $this->createData($ids);
+
+        $this->refreshIndex();
+
+        $this->ids = $ids;
     }
 
     protected function tearDown(): void
@@ -95,28 +109,7 @@ class ProductSearchQueryBuilderTest extends TestCase
         $connection->rollBack();
     }
 
-    #[DoesNotPerformAssertions]
-    #[TestDox('Warmup Elasticsearch index and test data for dependent tests')]
-    public function testIndexing(): IdsCollection
-    {
-        $this->connection->executeStatement('DELETE FROM product');
-
-        static::getContainer()->get(AbstractKeyValueStorage::class)->set(ElasticsearchOptimizeSwitch::FLAG, true);
-
-        $this->clearElasticsearch();
-        $this->registerCustomFieldsMapping();
-        $this->indexElasticSearch();
-
-        $ids = new IdsCollection();
-        $this->createData($ids);
-
-        $this->refreshIndex();
-
-        return $ids;
-    }
-
-    #[Depends('testIndexing')]
-    public function testAndSearch(IdsCollection $ids): void
+    public function testAndSearch(): void
     {
         $this->setSearchConfiguration(true, ['name']);
         $this->setSearchScores([]);
@@ -129,20 +122,19 @@ class ProductSearchQueryBuilderTest extends TestCase
         $result = $this->productRepository->searchIds($criteria, Context::createDefaultContext());
         $resultIds = $result->getIds();
 
-        static::assertCount(3, $resultIds, 'But got ' . $ids->getKeys($resultIds));
+        static::assertCount(3, $resultIds, 'But got ' . $this->ids->getKeys($resultIds));
 
         static::assertSame(
             [
-                $ids->get('product-1'),
-                $ids->get('product-2'),
-                $ids->get('product-3'),
+                $this->ids->get('product-1'),
+                $this->ids->get('product-2'),
+                $this->ids->get('product-3'),
             ],
             $resultIds
         );
     }
 
-    #[Depends('testIndexing')]
-    public function testOrSearch(IdsCollection $ids): void
+    public function testOrSearch(): void
     {
         $this->setSearchConfiguration(false, ['name']);
         $this->setSearchScores([]);
@@ -156,33 +148,32 @@ class ProductSearchQueryBuilderTest extends TestCase
 
         $resultIds = $result->getIds();
 
-        static::assertCount(4, $resultIds, 'But got ' . $ids->getKeys($resultIds));
+        static::assertCount(4, $resultIds, 'But got ' . $this->ids->getKeys($resultIds));
 
         static::assertSame(
             [
-                $ids->get('product-1'),
-                $ids->get('product-2'),
-                $ids->get('product-3'),
-                $ids->get('product-4'),
+                $this->ids->get('product-1'),
+                $this->ids->get('product-2'),
+                $this->ids->get('product-3'),
+                $this->ids->get('product-4'),
             ],
             $resultIds
         );
     }
 
     /**
-     * @param array<string> $config
-     * @param array<string> $expectedProducts
+     * @param list<string> $config
+     * @param list<string> $expectedProducts
      */
-    #[Depends('testIndexing')]
     #[DataProvider('providerSearchCases')]
-    public function testSearch(array $config, string $term, array $expectedProducts, IdsCollection $ids): void
+    public function testSearch(array $config, string $term, array $expectedProducts): void
     {
         $this->registerCustomFieldsMapping();
         $this->setSearchConfiguration(false, $config);
         $this->setSearchScores([]);
 
         // Reduce the possible products to only those, which are set up in this test class. This makes sure other tests do not interfere.
-        $criteria = new Criteria(array_values($ids->all()));
+        $criteria = new Criteria(array_values($this->ids->all()));
         $criteria->addState(Criteria::STATE_ELASTICSEARCH_AWARE);
         $criteria->setTerm($term);
         $criteria->addSorting(new FieldSorting('name', FieldSorting::ASCENDING));
@@ -191,19 +182,18 @@ class ProductSearchQueryBuilderTest extends TestCase
 
         $resultIds = $result->getIds();
 
-        static::assertCount(\count($expectedProducts), $resultIds, \sprintf('Product count mismatch, Got "%s"', $ids->getKeys($resultIds)));
+        static::assertCount(\count($expectedProducts), $resultIds, \sprintf('Product count mismatch, Got "%s"', $this->ids->getKeys($resultIds)));
 
         foreach ($expectedProducts as $key => $expectedProduct) {
             static::assertSame(
-                $ids->get($expectedProduct),
+                $this->ids->get($expectedProduct),
                 $resultIds[$key],
-                \sprintf('Expected product %s at position %d to be there, but got "%s"', $expectedProduct, $key, (string) $ids->getKey($resultIds[$key]))
+                \sprintf('Expected product %s at position %d to be there, but got "%s"', $expectedProduct, $key, (string) $this->ids->getKey($resultIds[$key]))
             );
         }
     }
 
-    #[Depends('testIndexing')]
-    public function testSearchWithStopWord(IdsCollection $ids): void
+    public function testSearchWithStopWord(): void
     {
         $this->setSearchConfiguration(false, ['name', 'description']);
         $this->setSearchScores([]);
@@ -217,11 +207,10 @@ class ProductSearchQueryBuilderTest extends TestCase
 
         $resultIds = $result->getIds();
 
-        static::assertCount(0, $resultIds, 'Product count mismatch, Got ' . $ids->getKeys($resultIds));
+        static::assertCount(0, $resultIds, 'Product count mismatch, Got ' . $this->ids->getKeys($resultIds));
     }
 
-    #[Depends('testIndexing')]
-    public function testScoring(IdsCollection $ids): void
+    public function testScoring(): void
     {
         $this->setSearchConfiguration(false, ['name', 'description', 'customSearchKeywords']);
         $this->setSearchScores(['name' => 0, 'description' => 0, 'customSearchKeywords' => 50]);
@@ -237,17 +226,17 @@ class ProductSearchQueryBuilderTest extends TestCase
 
         static::assertSame(
             [
-                $ids->get('product-9'), // Has Raichu as customSearchKeywords and is ranked higher
-                $ids->get('product-8'), // Has Pokemon in description
+                $this->ids->get('product-9'), // Has Raichu as customSearchKeywords and is ranked higher
+                $this->ids->get('product-8'), // Has Pokemon in description
             ],
             $result->getIds()
         );
     }
 
     /**
-     * @return iterable<string, array{array<string>, string, array<string>}>
+     * @return \Generator<string, array{list<string>, string, list<string>}>
      */
-    public static function providerSearchCases(): iterable
+    public static function providerSearchCases(): \Generator
     {
         yield 'search inside description' => [
             ['name', 'description'],

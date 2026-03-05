@@ -132,7 +132,11 @@ class EntityLoadedEventFactory
      */
     private function map(Entity $entity, array &$mapping): void
     {
-        $mapping[$entity->getInternalEntityName()][] = $entity;
+        $internalEntityName = $entity->getInternalEntityName();
+        if ($internalEntityName === null) {
+            return;
+        }
+        $mapping[$internalEntityName][] = $entity;
 
         $vars = $entity->getVars();
         foreach ($vars as $value) {

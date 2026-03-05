@@ -51,7 +51,7 @@ abstract class Field extends Struct
         return 0;
     }
 
-    public function setFlags(Flag ...$flags): self
+    public function setFlags(Flag ...$flags): static
     {
         $this->flags = [];
         foreach ($flags as $flag) {
@@ -64,7 +64,7 @@ abstract class Field extends Struct
         return $this;
     }
 
-    public function addFlags(Flag ...$flags): self
+    public function addFlags(Flag ...$flags): static
     {
         foreach ($flags as $flag) {
             $this->flags[$flag::class] = $flag;
@@ -76,7 +76,7 @@ abstract class Field extends Struct
     /**
      * @param class-string<Flag> $class
      */
-    public function removeFlag(string $class): self
+    public function removeFlag(string $class): static
     {
         unset($this->flags[$class]);
 
@@ -130,7 +130,7 @@ abstract class Field extends Struct
         return $this->description;
     }
 
-    public function setDescription(string $description): self
+    public function setDescription(string $description): static
     {
         $this->description = $description;
 

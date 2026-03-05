@@ -9,6 +9,8 @@ abstract class Flag
 {
     /**
      * Returns a readable name for the flag
+     *
+     * @return \Generator<string, bool|string|float|list<string>|array<string, string|null>>
      */
     abstract public function parse(): \Generator;
 }

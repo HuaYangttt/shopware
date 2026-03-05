@@ -38,11 +38,13 @@ class FallbackUrlPackage extends UrlPackage
     {
         $request = $this->requestStack?->getMainRequest() ?? new Request(server: $_SERVER);
 
+        $basePath = $request->getSchemeAndHttpHost() . $request->getBasePath();
+        $requestUrl = rtrim($basePath, '/') . '/';
         if ($request->getHost() === '') {
-            $requestUrl = EnvironmentHelper::getVariable('APP_URL');
-        } else {
-            $basePath = $request->getSchemeAndHttpHost() . $request->getBasePath();
-            $requestUrl = rtrim($basePath, '/') . '/';
+            $appUrl = EnvironmentHelper::getVariable('APP_URL');
+            if (\is_string($appUrl)) {
+                $requestUrl = $appUrl;
+            }
         }
 
         foreach ($baseUrls as &$url) {

@@ -58,6 +58,9 @@ class WriteException extends ShopwareHttpException
         return Response::HTTP_BAD_REQUEST;
     }
 
+    /**
+     * @phpstan-ignore missingType.generics (TODO)
+     */
     public function getErrors(bool $withTrace = false): \Generator
     {
         foreach ($this->getExceptions() as $innerException) {

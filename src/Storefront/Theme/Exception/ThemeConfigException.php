@@ -7,6 +7,10 @@ use Shopware\Core\Framework\Log\Package;
 use Shopware\Core\Framework\ShopwareHttpException;
 use Symfony\Component\HttpFoundation\Response;
 
+/**
+ * @phpstan-import-type ErrorData from ShopwareHttpException
+ * @phpstan-import-type DefaultExceptionData from ErrorResponseFactory
+ */
 #[Package('framework')]
 class ThemeConfigException extends ShopwareHttpException
 {
@@ -47,6 +51,9 @@ class ThemeConfigException extends ShopwareHttpException
         }
     }
 
+    /**
+     * @return \Generator<DefaultExceptionData|ErrorData>
+     */
     public function getErrors(bool $withTrace = false): \Generator
     {
         foreach ($this->getExceptions() as $innerException) {

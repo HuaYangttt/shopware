@@ -225,7 +225,6 @@ class GenerateThumbnailsCommand extends Command
 
         if (is_countable($result['errors']) ? \count($result['errors']) : 0) {
             if ($this->io->isVerbose()) {
-                /** @var array<array<string>> $errors */
                 $errors = $result['errors'];
                 $this->io->table(
                     ['Error messages'],

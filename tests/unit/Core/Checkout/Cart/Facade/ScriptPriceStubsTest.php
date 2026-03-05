@@ -25,7 +25,7 @@ class ScriptPriceStubsTest extends TestCase
     private const USD_ID = Defaults::LANGUAGE_SYSTEM;
 
     /**
-     * @param array<string, array{gross:float, net:float}> $prices
+     * @param array<string, array{gross:float, net:float, linked?: bool, currencyId?: string}> $prices
      */
     #[DataProvider('priceCases')]
     public function testPriceFactory(array $prices, PriceCollection $expected): void
@@ -64,8 +64,8 @@ class ScriptPriceStubsTest extends TestCase
 
         yield 'storage price definition' => [
             [
-                ['gross' => 100, 'net' => 90, 'linked' => true, 'currencyId' => Defaults::CURRENCY],
-                ['gross' => 90, 'net' => 80, 'linked' => false, 'currencyId' => self::USD_ID],
+                'default' => ['gross' => 100, 'net' => 90, 'linked' => true, 'currencyId' => Defaults::CURRENCY],
+                'USD' => ['gross' => 90, 'net' => 80, 'linked' => false, 'currencyId' => self::USD_ID],
             ],
             new PriceCollection([
                 new Price(Defaults::CURRENCY, 90, 100, true),

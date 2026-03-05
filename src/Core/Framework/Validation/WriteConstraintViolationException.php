@@ -63,6 +63,9 @@ class WriteConstraintViolationException extends DataAbstractionLayerException im
         return $result;
     }
 
+    /**
+     * @return \Generator<array{code: string, status: string, detail: string|\Stringable, template: string, meta: array{parameters: array<string, mixed>}, source: array{pointer: string}, trace?: array<int, mixed>}>
+     */
     public function getErrors(bool $withTrace = false): \Generator
     {
         foreach ($this->getViolations() as $violation) {

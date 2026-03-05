@@ -6,11 +6,14 @@ use Shopware\Core\Framework\Log\Package;
 use Shopware\Core\Framework\ShopwareHttpException;
 use Symfony\Component\HttpFoundation\Response;
 
+/**
+ * @phpstan-import-type ErrorData from ShopwareHttpException
+ */
 #[Package('framework')]
 class RequirementStackException extends ShopwareHttpException
 {
     /**
-     * @var RequirementException[]
+     * @var list<RequirementException>
      */
     private readonly array $requirements;
 
@@ -18,7 +21,7 @@ class RequirementStackException extends ShopwareHttpException
         string $method,
         RequirementException ...$requirements
     ) {
-        $this->requirements = $requirements;
+        $this->requirements = array_values($requirements);
 
         parent::__construct(
             'Could not {{ method }} plugin, got {{ failureCount }} failure(s). {{ errors }}',
@@ -41,13 +44,16 @@ class RequirementStackException extends ShopwareHttpException
     }
 
     /**
-     * @return RequirementException[]
+     * @return list<RequirementException>
      */
     public function getRequirements(): array
     {
         return $this->requirements;
     }
 
+    /**
+     * @return \Generator<ErrorData>
+     */
     public function getErrors(bool $withTrace = false): \Generator
     {
         foreach ($this->requirements as $exception) {

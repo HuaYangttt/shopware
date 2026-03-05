@@ -2,9 +2,9 @@
 
 namespace Shopware\Tests\Unit\Administration\Framework\Twig;
 
+use Pentatrion\ViteBundle\Service\FileAccessor;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Shopware\Administration\Framework\Twig\ViteFileAccessorDecorator;
 use Shopware\Core\Framework\Log\Package;
@@ -29,8 +29,6 @@ class ViteFileAccessorDecoratorTest extends TestCase
         ],
     ];
 
-    private MockObject&\Symfony\Component\Asset\Package $packageMock;
-
     private ViteFileAccessorDecorator $decorator;
 
     protected function setUp(): void
@@ -40,13 +38,13 @@ class ViteFileAccessorDecoratorTest extends TestCase
             new BundleFixture('TestBundle', __DIR__ . '/Fixtures/TestBundle'),
         ]);
 
-        $this->packageMock = $this->createMock(UrlPackage::class);
-        $this->packageMock->method('getUrl')
+        $packageMock = $this->createMock(UrlPackage::class);
+        $packageMock->method('getUrl')
             ->willReturn('https:://shopware.com');
 
         $this->decorator = new ViteFileAccessorDecorator(
             $this->configs,
-            $this->packageMock,
+            $packageMock,
             $kernel,
             new Filesystem(),
         );
@@ -59,16 +57,16 @@ class ViteFileAccessorDecoratorTest extends TestCase
     }
 
     /**
-     * @param list<string> $assetKeys
+     * @param array{'entryPoints', string, 'js', 0} $assetKeys
      */
     #[DataProvider('getDataProvider')]
     public function testGetData(bool $pullFromCache, string $configName, array $assetKeys, string $expectedAssetUrl): void
     {
         if ($pullFromCache) {
-            $this->decorator->getData($configName, ViteFileAccessorDecorator::ENTRYPOINTS);
+            $this->decorator->getData($configName, FileAccessor::ENTRYPOINTS);
         }
 
-        $result = $this->decorator->getData($configName, ViteFileAccessorDecorator::ENTRYPOINTS);
+        $result = $this->decorator->getData($configName, FileAccessor::ENTRYPOINTS);
 
         // Dynamically check the keys
         $previousValue = null;
@@ -90,39 +88,39 @@ class ViteFileAccessorDecoratorTest extends TestCase
     }
 
     /**
-     * @return array<int, array<int, string|bool>>
+     * @return list<array{string, string, bool}>
      */
     public static function hasFileProvider(): array
     {
         return [
             [
                 '_default',
-                ViteFileAccessorDecorator::ENTRYPOINTS,
+                FileAccessor::ENTRYPOINTS,
                 true,
             ],
             [
                 '_default',
-                ViteFileAccessorDecorator::MANIFEST,
+                FileAccessor::MANIFEST,
                 true,
             ],
             [
                 'TestBundle',
-                ViteFileAccessorDecorator::ENTRYPOINTS,
+                FileAccessor::ENTRYPOINTS,
                 true,
             ],
             [
                 'TestBundle',
-                ViteFileAccessorDecorator::MANIFEST,
+                FileAccessor::MANIFEST,
                 true,
             ],
             [
                 'invalid',
-                ViteFileAccessorDecorator::MANIFEST,
+                FileAccessor::MANIFEST,
                 false,
             ],
             [
                 'invalid',
-                ViteFileAccessorDecorator::ENTRYPOINTS,
+                FileAccessor::ENTRYPOINTS,
                 false,
             ],
             [
@@ -134,7 +132,7 @@ class ViteFileAccessorDecoratorTest extends TestCase
     }
 
     /**
-     * @return list<list<bool|string|list<string|int>>>
+     * @return list<array{bool, string, array{'entryPoints', string, 'js', 0}, string}>
      */
     public static function getDataProvider(): array
     {

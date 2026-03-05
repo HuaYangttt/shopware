@@ -43,6 +43,9 @@ class StoreApiException extends StoreException
         return 'FRAMEWORK__STORE_ERROR';
     }
 
+    /**
+     * @return \Generator<array{code: string, status: string, title: string, detail: string, meta: array{documentationLink: string}, trace?: string}>
+     */
     public function getErrors(bool $withTrace = false): \Generator
     {
         $error = [

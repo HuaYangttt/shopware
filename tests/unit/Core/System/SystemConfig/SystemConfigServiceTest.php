@@ -99,21 +99,4 @@ class SystemConfigServiceTest extends TestCase
 
         $configService->set('core.test', false);
     }
-
-    public static function provideTracingExamples(): \Generator
-    {
-        yield 'disabled' => [
-            false,
-            [
-                'global.system.config',
-            ],
-        ];
-
-        yield 'enabled' => [
-            true,
-            [
-                'config.test',
-            ],
-        ];
-    }
 }

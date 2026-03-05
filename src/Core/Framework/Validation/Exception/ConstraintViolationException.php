@@ -14,7 +14,7 @@ class ConstraintViolationException extends ShopwareHttpException
     private readonly ConstraintViolationList $violations;
 
     /**
-     * @param array<mixed> $inputData
+     * @param array<array-key, mixed> $inputData
      */
     public function __construct(
         ConstraintViolationList $violations,
@@ -56,7 +56,9 @@ class ConstraintViolationException extends ShopwareHttpException
     }
 
     /**
-     * @return array<mixed>
+     * Is used in Twig template files
+     *
+     * @return array<array-key, mixed>
      */
     public function getInputData(): array
     {
@@ -68,9 +70,11 @@ class ConstraintViolationException extends ShopwareHttpException
         return 'FRAMEWORK__CONSTRAINT_VIOLATION';
     }
 
+    /**
+     * @return \Generator<array{code: string|null, status: '400', title: 'Constraint violation error', detail: string|\Stringable, meta: array{parameters: array<string, mixed>}, source: array{pointer: string}, trace?: array<int, mixed>}>
+     */
     public function getErrors(bool $withTrace = false): \Generator
     {
-        /** @var ConstraintViolation $violation */
         foreach ($this->violations as $violation) {
             $error = [
                 'code' => $violation->getCode(),
@@ -100,7 +104,6 @@ class ConstraintViolationException extends ShopwareHttpException
 
     private function mapErrorCodes(ConstraintViolationList $violations): void
     {
-        /** @var ConstraintViolation $violation */
         foreach ($violations as $key => $violation) {
             if ($constraint = $violation->getConstraint()) {
                 try {

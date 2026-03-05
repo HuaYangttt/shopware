@@ -31,8 +31,6 @@ class WriteProtected extends Flag
 
     public function parse(): \Generator
     {
-        yield 'write_protected' => [
-            array_keys($this->allowedScopes),
-        ];
+        yield 'write_protected' => array_keys($this->allowedScopes);
     }
 }

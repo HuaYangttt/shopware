@@ -71,8 +71,6 @@ class ApiAware extends Flag
 
     public function parse(): \Generator
     {
-        yield 'read_protected' => [
-            array_keys($this->allowList),
-        ];
+        yield 'read_protected' => array_keys($this->allowList);
     }
 }
