@@ -74,9 +74,10 @@ export async function screenshotPdfPopup(
 
     await pdfPage.setViewportSize({ width: 1000, height: 1000 });
 
-    // wait for pdf viewer to render
+    // eslint-disable-next-line playwright/no-networkidle
+    await pdfPage.waitForLoadState('networkidle');
     // eslint-disable-next-line playwright/no-wait-for-timeout
-    await pdfPage.waitForTimeout(1000);
+    await pdfPage.waitForTimeout(2000);
 
     if (maskRegions?.length) {
         await pdfPage.evaluate((regions) => {
