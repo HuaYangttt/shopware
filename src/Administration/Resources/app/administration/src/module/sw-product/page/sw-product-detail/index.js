@@ -516,6 +516,15 @@ export default {
 
             // when create
             if (!this.productId) {
+                // Immediately set loading state and clear parent product to prevent
+                // stale data from a previous variant/child product from rendering
+                // before initState() creates a new product entity
+                Shopware.Store.get('swProductDetail').setLoading([
+                    'product',
+                    true,
+                ]);
+                Shopware.Store.get('swProductDetail').parentProduct = {};
+
                 // set language to system language
                 if (!Shopware.Store.get('context').isSystemDefaultLanguage) {
                     Shopware.Store.get('context').resetLanguageToDefault();
