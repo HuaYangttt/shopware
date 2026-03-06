@@ -374,4 +374,17 @@ class AuthController extends StorefrontController
             );
         }
     }
+
+    #[Route(
+        path: '/account/convert',
+        name: 'frontend.account.convert.page',
+        methods: [Request::METHOD_GET]
+    )]
+    public function convert(Request $request, SalesChannelContext $context): Response
+    {
+        return $this->renderStorefront('@Storefront/storefront/page/account/convert.html.twig', [
+//            'page' => $page,
+//            'formViolations' => $request->attributes->get('formViolations') ?? ($request->query->all()['formViolations'] ?? null),
+        ]);
+    }
 }

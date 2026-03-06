@@ -529,7 +529,9 @@
     "customerCommentPlaceholder": "Comment here...",
     "cart-merged-hint": "The current shopping cart might contain additional products that have been added and saved during a previous visit.",
     "collapseTriggerMore": "Show more",
-    "collapseTriggerLess": "Show less"
+    "collapseTriggerLess": "Show less",
+    "createAccountHeading": "To accelerate future purchases create a user account.",
+    "createAccountButton": "Create account"
   },
   "listing": {
     "filterTitleText": "Filter products",

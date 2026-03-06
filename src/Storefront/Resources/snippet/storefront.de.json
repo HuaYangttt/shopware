@@ -529,7 +529,9 @@
     "customerCommentPlaceholder": "Kommentieren Sie hier ...",
     "cart-merged-hint": "Der aktuelle Warenkorb enthält u.U. zusätzliche Produkte, die noch von einem früheren Besuch gespeichert waren.",
     "collapseTriggerMore": "Mehr zeigen",
-    "collapseTriggerLess": "Weniger zeigen"
+    "collapseTriggerLess": "Weniger zeigen",
+    "createAccountHeading": "Um zukünftige Einkäufe zu beschleunigen, erstellen Sie ein Benutzerkonto.",
+    "createAccountButton": "Konto erstellen"
   },
   "listing": {
     "filterTitleText": "Produkte filtern",
