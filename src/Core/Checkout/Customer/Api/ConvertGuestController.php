@@ -44,8 +44,7 @@ class ConvertGuestController
     #[Route(path: '/api/_action/customer-convert/{customerId}', name: 'api.action.customer.convert', methods: ['POST'])]
     public function convert(#[\SensitiveParameter] Request $request, Context $context, string $customerId): SuccessResponse
     {
-        /** @var CustomerEntity|null $customer */
-        $customer = $this->customerRepository->search(new Criteria([$customerId]), $context)->first();
+        $customer = $this->customerRepository->search(new Criteria([$customerId]), $context)->getEntities()->first();
 
         if (!$customer instanceof CustomerEntity) {
             throw CustomerException::customerNotFoundByIdException($customerId);
