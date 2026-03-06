@@ -14,6 +14,7 @@ use Shopware\Core\Checkout\Customer\CustomerCollection;
 use Shopware\Core\Checkout\Customer\CustomerDefinition;
 use Shopware\Core\Checkout\Customer\CustomerEntity;
 use Shopware\Core\Checkout\Customer\Event\CustomerGroupRegistrationDeclined;
+use Shopware\Core\Defaults;
 use Shopware\Core\Framework\Context;
 use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
@@ -142,6 +143,7 @@ class CustomerGroupRegistrationActionControllerTest extends TestCase
 
         $customer = new CustomerEntity();
         $customer->setId(Uuid::randomHex());
+        $customer->setLanguageId(Defaults::LANGUAGE_SYSTEM);
         $customer->setRequestedGroupId($requestedCustomerGroup->getId());
         $customer->setRequestedGroup($requestedCustomerGroup);
         $customer->setGroupId($assignedCustomerGroup->getId());
@@ -177,6 +179,7 @@ class CustomerGroupRegistrationActionControllerTest extends TestCase
         $customer = new CustomerEntity();
         $customer->setId(Uuid::randomHex());
         $customer->setActive(true);
+        $customer->setLanguageId(Defaults::LANGUAGE_SYSTEM);
 
         if ($requestedGroup) {
             $customerGroup = new CustomerGroupEntity();

@@ -135,7 +135,7 @@ class CustomerGroupRegistrationActionController
     }
 
     /**
-     * @return list<string>
+     * @return non-empty-array<string>
      */
     private function getRequestCustomerIds(Request $request): array
     {
@@ -153,7 +153,7 @@ class CustomerGroupRegistrationActionController
     }
 
     /**
-     * @param list<string> $customerIds
+     * @param non-empty-array<string> $customerIds
      */
     private function fetchCustomers(array $customerIds, Context $context, bool $silentError = false): CustomerCollection
     {
