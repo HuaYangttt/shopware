@@ -1,0 +1,23 @@
+{
+  "base_commit": "7595845cb916de0db7b9820832c94149d461c631",
+  "base_commit_sha": "9f336adc7af4b10a0e006bb269ec8dcfbe9fbac7",
+  "branch": "code-review/9f336adc-8707cb61d57e",
+  "buggy_files": [
+    "CHANGELOG-6.2.md",
+    "src/Core/Content/Newsletter/Event/NewsletterRegisterEvent.php",
+    "src/Storefront/Resources/views/storefront/element/cms-element-form/form-types/newsletter-form.html.twig"
+  ],
+  "case_id": "8707cb61d57e",
+  "code_base_b": "shopware/shopware",
+  "schema_version": 2,
+  "target_files": [
+    "CHANGELOG-6.2.md",
+    "src/Core/Content/Newsletter/Event/NewsletterRegisterEvent.php",
+    "src/Storefront/Resources/views/storefront/element/cms-element-form/form-types/newsletter-form.html.twig",
+    "src/Administration/Resources/app/administration/src/app/component/context-menu/sw-context-menu-divider/index.js",
+    "src/Administration/Resources/app/administration/src/module/sw-dashboard/index.js",
+    "src/Administration/Resources/app/administration/test/e2e/cypress/integration/media-marketing/sw-media/edit-thumbnails.spec.js",
+    "src/Docs/Resources/current/40-admin-api-guide/__categoryInfo.md",
+    "src/Docs/Resources/deprecated/2-internals/1-core/50-checkout-process/_puml/order-component.puml"
+  ]
+}
